@@ -6,7 +6,7 @@ const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSess
 const money=n=>"Rs. "+Number(n||0).toLocaleString("en-IN");
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const amount=p=>Number(p.sale_price_npr||p.price_npr||0);
-const href=p=>p.source_path?(p.source_path.charAt(0)==="/"?p.source_path:"./"+p.source_path.replace(/^\.\//,"")):"./product-view.html?slug="+encodeURIComponent(p.slug);
+const href=p=>p.source_path?(location.pathname.indexOf("/products/")>=0?"./"+p.source_path.split("/").pop():"./"+p.source_path.replace(/^\.\//,"")):"./product-view.html?slug="+encodeURIComponent(p.slug);
 
 function renderHome(products){
  const grid=document.querySelector(".product-main .product-grid")||document.querySelector("#product-catalog .product-grid");if(!grid)return;
@@ -36,8 +36,8 @@ function renderCategory(products){
 }
 function refreshCards(products){
  const map=new Map(products.filter(p=>p.source_path).map(p=>[p.source_path.split("/").pop(),p]));
- document.querySelectorAll(".showcase").forEach(card=>{const link=card.querySelector('a[href*="/products/"],a[href*="./products/"]');if(!link)return;const file=(link.getAttribute("href")||"").split("?")[0].split("/").pop(),p=map.get(file);if(!p)return;
- const title=card.querySelector(".showcase-title");if(title)title.textContent=p.name;const img=card.querySelector("img");if(img){img.src=p.image_url||img.src;img.alt=p.image_alt||p.name;}const price=card.querySelector(".price");if(price)price.textContent=money(amount(p));card.querySelectorAll('a[href*="/products/"],a[href*="./products/"]').forEach(a=>a.href=href(p));});
+ document.querySelectorAll(".showcase").forEach(card=>{const link=card.querySelector(".showcase-img-box[href],.showcase-title[href],.showcase-content a[href]");if(!link)return;const file=(link.getAttribute("href")||"").split("?")[0].split("/").pop(),p=map.get(file);if(!p)return;
+ const title=card.querySelector(".showcase-title");if(title)title.textContent=p.name;const img=card.querySelector("img");if(img){img.src=p.image_url||img.src;img.alt=p.image_alt||p.name;}const price=card.querySelector(".price");if(price)price.textContent=money(amount(p));card.querySelectorAll(".showcase-img-box,.showcase-title").forEach(a=>{if(a.tagName==="A")a.href=href(p);});});
 }
 function refreshProduct(products){
  const main=document.querySelector("main[data-product-slug]");if(!main)return;const file=(main.dataset.productSlug||location.pathname.split("/").pop()).split("/").pop(),p=products.find(x=>x.source_path&&x.source_path.split("/").pop()===file);if(!p)return;
