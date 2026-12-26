@@ -262,7 +262,7 @@
       if (!payload.category) throw new Error("Choose a product category.");
       const existing = state.products.find(function (p) { return p.slug === payload.slug && (!state.editing || p.id !== state.editing.id); });
       if (existing) throw new Error("That URL slug is already used by another product.");
-      if (state.editing) {
+      if (state.editing && state.editing.id) {
         const result = await state.client.from("products").update(payload).eq("id", state.editing.id);
         if (result.error) throw result.error;
       } else {
