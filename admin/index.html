@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#12263a">
+  <title>Seller Manager | Shisham Homes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-body">
+  <main id="login-screen" class="login-screen">
+    <section class="login-card">
+      <div class="brand-lockup">
+        <span class="brand-mark">SH</span>
+        <span><strong>SHISHAM HOMES</strong><small>SELLER MANAGEMENT</small></span>
+      </div>
+      <div class="login-heading">
+        <span class="eyebrow">PRIVATE WORKSPACE</span>
+        <h1>Welcome back.</h1>
+        <p>Sign in to manage your product catalogue and store information.</p>
+      </div>
+      <div id="config-warning" class="setup-warning" hidden>
+        <strong>Setup required</strong>
+        <p>Add your Supabase project URL and public anon key in <code>assets/js/supabase-config.js</code>, then apply the database migration. See <code>SELLER-MANAGER-SETUP.md</code>.</p>
+      </div>
+      <form id="login-form" class="login-form">
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" placeholder="seller@shishamhomes.com.np" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button id="login-submit" class="button button-primary button-full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-footnote"><span class="secure-dot"></span> Authorised staff only. New accounts are provisioned by an administrator.</p>
+    </section>
+    <div class="login-side-note">A clearer way to manage every product.</div>
+  </main>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">SH</span>
+        <span><strong>SHISHAM HOMES</strong><small>SELLER MANAGER</small></span>
+      </div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-link" data-view="products"><span class="nav-icon">▤</span> Products <span id="nav-product-count" class="nav-count">0</span></button>
+        <button class="nav-link" data-view="pricing"><span class="nav-icon">↗</span> Price manager</button>
+        <button class="nav-link" data-view="categories"><span class="nav-icon">◇</span> Categories</button>
+      </nav>
+      <div class="sidebar-label sidebar-label-lower">ACCOUNT</div>
+      <nav class="side-nav">
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-help"><span class="help-icon">?</span><div><strong>Need a hand?</strong><small>Contact your administrator</small></div></div>
+        <div class="user-block">
+          <div class="user-avatar" id="user-avatar">SH</div>
+          <div class="user-meta"><strong id="user-email">Seller</strong><small id="user-role">Seller account</small></div>
+          <button id="logout-button" class="icon-button" type="button" title="Sign out" aria-label="Sign out">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <button id="mobile-menu-button" class="mobile-menu-button" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb">Shisham Homes <span>/</span> <strong id="topbar-section">Overview</strong></div>
+        <div class="topbar-right"><span class="store-status"><i></i> Store catalogue</span><a class="view-store-link" href="../index.html" target="_blank" rel="noopener">View website ↗</a></div>
+      </header>
+
+      <div class="page-content">
+        <section class="view-panel active" data-panel="overview">
+          <div class="page-heading">
+            <div><span class="eyebrow">STORE OVERVIEW</span><h1>Good to see you.</h1><p>Here’s what’s happening across your product catalogue.</p></div>
+            <button class="button button-primary" type="button" data-action="add-product">＋ Add product</button>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total products</span><span class="stat-icon blue">▤</span></div><strong id="stat-total">—</strong><small>Products in your catalogue</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Published</span><span class="stat-icon green">✓</span></div><strong id="stat-published">—</strong><small>Visible to customers</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Drafts</span><span class="stat-icon amber">◷</span></div><strong id="stat-drafts">—</strong><small>Not yet published</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Archived</span><span class="stat-icon slate">▱</span></div><strong id="stat-archived">—</strong><small>Hidden from the store</small></article>
+          </div>
+          <div class="content-grid overview-grid">
+            <section class="panel-card">
+              <div class="panel-heading"><div><h2>Recently updated</h2><p>Your latest catalogue changes</p></div><button class="text-button" type="button" data-view-link="products">View all →</button></div>
+              <div id="recent-products" class="recent-list"><div class="empty-state">Loading products…</div></div>
+            </section>
+            <section class="panel-card quick-panel">
+              <div class="panel-heading"><div><h2>Quick actions</h2><p>Common catalogue tasks</p></div></div>
+              <button class="quick-action" type="button" data-action="add-product"><span class="quick-icon">＋</span><span><strong>Add a product</strong><small>Create a new catalogue listing</small></span><b>→</b></button>
+              <button class="quick-action" type="button" data-view-link="pricing"><span class="quick-icon">↗</span><span><strong>Update prices</strong><small>Make changes to multiple products</small></span><b>→</b></button>
+              <button class="quick-action" type="button" data-view-link="categories"><span class="quick-icon">◇</span><span><strong>Browse categories</strong><small>See products grouped by category</small></span><b>→</b></button>
+            </section>
+          </div>
+          <div class="notice-strip"><span class="notice-mark">i</span><p><strong>Changes are saved to your product database.</strong> Published product updates appear on the public catalogue once the website sync is configured.</p></div>
+        </section>
+
+        <section class="view-panel" data-panel="products">
+          <div class="page-heading">
+            <div><span class="eyebrow">CATALOGUE</span><h1>Products</h1><p>Manage product details, images, availability and visibility.</p></div>
+            <button class="button button-primary" type="button" data-action="add-product">＋ Add product</button>
+          </div>
+          <div class="panel-card">
+            <div class="toolbar">
+              <div class="search-box"><span>⌕</span><input id="product-search" type="search" placeholder="Search name, brand, model or SKU"></div>
+              <select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select>
+              <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
+              <button id="bulk-price-button" class="button button-secondary" type="button">↗ Bulk price edit <span id="selected-count" class="selected-count">0</span></button>
+            </div>
+            <div class="table-wrap">
+              <table class="product-table">
+                <thead><tr><th><input id="select-all" type="checkbox" aria-label="Select all visible products"></th><th>PRODUCT</th><th>CATEGORY</th><th>PRICE (NPR)</th><th>STATUS</th><th>UPDATED</th><th></th></tr></thead>
+                <tbody id="products-table-body"><tr><td colspan="7" class="empty-state">Loading catalogue…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="table-summary">0 products</span><span class="table-footnote">Select a product to edit its details.</span></div>
+          </div>
+        </section>
+
+        <section class="view-panel" data-panel="pricing">
+          <div class="page-heading"><div><span class="eyebrow">PRICING TOOLS</span><h1>Price manager</h1><p>Preview a price adjustment before saving it to selected products.</p></div></div>
+          <div class="pricing-layout">
+            <section class="panel-card pricing-form-card">
+              <div class="panel-heading"><div><h2>Bulk price adjustment</h2><p>Changes apply to the regular price. Existing sale prices are cleared for selected items.</p></div></div>
+              <label class="field-label" for="pricing-search">Choose products</label>
+              <input id="pricing-search" class="field-input" type="search" placeholder="Filter products by name or category">
+              <div id="pricing-product-list" class="pricing-product-list"></div>
+              <div class="form-row">
+                <div><label class="field-label" for="bulk-method">Adjustment type</label><select id="bulk-method" class="field-input"><option value="percent">Percentage</option><option value="fixed">Fixed amount (NPR)</option></select></div>
+                <div><label class="field-label" for="bulk-direction">Action</label><select id="bulk-direction" class="field-input"><option value="increase">Increase</option><option value="decrease">Decrease</option></select></div>
+              </div>
+              <label class="field-label" for="bulk-amount">Adjustment amount</label>
+              <input id="bulk-amount" class="field-input" type="number" min="0" step="0.01" placeholder="e.g. 5">
+              <button id="preview-prices" class="button button-secondary button-full" type="button">Preview price changes</button>
+              <button id="apply-prices" class="button button-primary button-full" type="button" disabled>Apply changes</button>
+            </section>
+            <section class="panel-card pricing-preview-card">
+              <div class="panel-heading"><div><h2>Price preview</h2><p id="pricing-preview-note">Select products and enter an adjustment.</p></div></div>
+              <div id="pricing-preview" class="pricing-preview"><div class="empty-state">Your preview will appear here.</div></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" data-panel="categories">
+          <div class="page-heading"><div><span class="eyebrow">PRODUCT ORGANISATION</span><h1>Categories</h1><p>Review the catalogue grouped by the category assigned to each product.</p></div></div>
+          <div id="category-grid" class="category-grid"></div>
+          <div class="notice-strip"><span class="notice-mark">i</span><p>Change a product’s category in its product editor. Category labels and tags are stored with the product and drive category listings.</p></div>
+        </section>
+
+        <section class="view-panel" data-panel="settings">
+          <div class="page-heading"><div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Store connection and account information.</p></div></div>
+          <div class="settings-layout">
+            <section class="panel-card settings-card"><div class="panel-heading"><div><h2>Database connection</h2><p>Supabase powers login, catalogue storage and product images.</p></div><span id="connection-badge" class="status-pill status-pending">Checking</span></div><div class="settings-row"><span>Supabase project</span><strong id="settings-project">Not configured</strong></div><div class="settings-row"><span>Signed-in account</span><strong id="settings-account">—</strong></div><div class="settings-row"><span>Access role</span><strong id="settings-role">—</strong></div><p class="settings-help">Connection values are public project URL and anon key only. Never place a service-role key or GitHub token in this page.</p></section>
+            <section class="panel-card settings-card"><div class="panel-heading"><div><h2>Publishing workflow</h2><p>How catalogue changes reach customers</p></div></div><div class="settings-row"><span>Product records</span><strong>Supabase database</strong></div><div class="settings-row"><span>Product images</span><strong>Supabase Storage</strong></div><div class="settings-row"><span>Public catalogue</span><strong>Live database read</strong></div><p class="settings-help">Existing product URLs are preserved. New products use a dynamic product-view URL until your hosting platform is configured for SEO-friendly static generation or rewrites.</p></section>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div id="product-modal" class="modal-backdrop" hidden>
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <header class="modal-header"><div><span class="eyebrow">PRODUCT EDITOR</span><h2 id="editor-title">Add product</h2><p>Complete the details, save a draft or publish to your catalogue.</p></div><button class="icon-button modal-close" type="button" data-close-modal aria-label="Close">×</button></header>
+      <form id="product-form">
+        <div class="editor-tabs"><button type="button" class="editor-tab active" data-editor-tab="general">General</button><button type="button" class="editor-tab" data-editor-tab="pricing">Pricing</button><button type="button" class="editor-tab" data-editor-tab="media">Media</button><button type="button" class="editor-tab" data-editor-tab="details">Description & specs</button><button type="button" class="editor-tab" data-editor-tab="seo">SEO</button></div>
+        <div class="editor-body">
+          <section class="editor-section active" data-editor-panel="general">
+            <h3>Product information</h3><p class="section-help">The basic information customers use to identify your product.</p>
+            <div class="form-grid">
+              <div class="field-span-2"><label class="field-label" for="p-name">Product name *</label><input class="field-input" id="p-name" name="name" required maxlength="180"></div>
+              <div><label class="field-label" for="p-brand">Brand</label><input class="field-input" id="p-brand" name="brand"></div>
+              <div><label class="field-label" for="p-model">Model number</label><input class="field-input" id="p-model" name="model"></div>
+              <div><label class="field-label" for="p-sku">SKU</label><input class="field-input" id="p-sku" name="sku"></div>
+              <div><label class="field-label" for="p-slug">URL slug *</label><input class="field-input" id="p-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*"><small class="field-hint">Lowercase letters, numbers and hyphens.</small></div>
+              <div><label class="field-label" for="p-category">Category *</label><input class="field-input" id="p-category" name="category" list="category-options" required><datalist id="category-options"></datalist></div>
+              <div><label class="field-label" for="p-tags">Category tags</label><input class="field-input" id="p-tags" name="tags" placeholder="microwaves-ovens, popular-products"><small class="field-hint">Comma-separated filter tags.</small></div>
+              <div><label class="field-label" for="p-availability">Availability</label><select class="field-input" id="p-availability" name="availability"><option value="unknown">Not specified</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option><option value="preorder">Pre-order</option></select></div>
+              <div><label class="field-label" for="p-stock">Stock quantity</label><input class="field-input" id="p-stock" name="stock_quantity" type="number" min="0" step="1" placeholder="Leave blank if unknown"></div>
+              <div><label class="field-label" for="p-warranty">Warranty</label><input class="field-input" id="p-warranty" name="warranty" placeholder="e.g. 1 year brand warranty"></div>
+              <div><label class="field-label" for="p-delivery">Delivery information</label><input class="field-input" id="p-delivery" name="delivery" placeholder="e.g. 2–4 business days"></div>
+              <div><label class="field-label" for="p-visibility">Visibility</label><select class="field-input" id="p-visibility" name="visibility"><option value="public">Public</option><option value="hidden">Hidden</option></select></div>
+              <div class="field-span-2 checkbox-row"><label><input id="p-featured" name="is_featured" type="checkbox"> Feature this product in the store</label></div>
+            </div>
+          </section>
+          <section class="editor-section" data-editor-panel="pricing">
+            <h3>Product pricing</h3><p class="section-help">Enter amounts in Nepalese rupees (NPR), without currency symbols.</p>
+            <div class="form-grid">
+              <div><label class="field-label" for="p-price">Regular price (NPR) *</label><input class="field-input" id="p-price" name="price_npr" type="number" min="0" step="1" required></div>
+              <div><label class="field-label" for="p-compare">Original / compare-at price</label><input class="field-input" id="p-compare" name="compare_at_price_npr" type="number" min="0" step="1"></div>
+              <div><label class="field-label" for="p-sale">Discounted / sale price</label><input class="field-input" id="p-sale" name="sale_price_npr" type="number" min="0" step="1"></div>
+            </div>
+            <div class="price-tip"><strong>Price display:</strong> the website shows the sale price when one is set; otherwise it shows the regular price.</div>
+          </section>
+          <section class="editor-section" data-editor-panel="media">
+            <h3>Product images</h3><p class="section-help">Upload a main product image or provide an existing image URL.</p>
+            <div id="image-preview" class="image-preview"><span>Image preview</span></div>
+            <div class="form-grid">
+              <div class="field-span-2"><label class="field-label" for="p-image-file">Upload main image</label><input class="field-input file-input" id="p-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small class="field-hint">JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></div>
+              <div class="field-span-2"><label class="field-label" for="p-image">Main image URL</label><input class="field-input" id="p-image" name="image_url" type="url" placeholder="https://… or /assets/images/products/…"></div>
+              <div class="field-span-2"><label class="field-label" for="p-gallery">Additional image URLs</label><textarea class="field-input" id="p-gallery" name="gallery" rows="3" placeholder="One image URL per line"></textarea></div>
+              <div class="field-span-2"><label class="field-label" for="p-alt">Main image alt text</label><input class="field-input" id="p-alt" name="image_alt"></div>
+            </div>
+          </section>
+          <section class="editor-section" data-editor-panel="details">
+            <h3>Description and specifications</h3><p class="section-help">Write useful, accurate information to help customers make a decision.</p>
+            <label class="field-label" for="p-short">Short description</label><textarea class="field-input" id="p-short" name="short_description" rows="2"></textarea>
+            <label class="field-label" for="p-description">Full description</label><textarea class="field-input" id="p-description" name="description" rows="5"></textarea>
+            <label class="field-label" for="p-features">Key features <span class="optional-label">one per line</span></label><textarea class="field-input" id="p-features" name="features" rows="4"></textarea>
+            <label class="field-label" for="p-specs">Technical specifications <span class="optional-label">JSON array</span></label><textarea class="field-input mono-input" id="p-specs" name="specifications" rows="6" placeholder='[{"label":"Capacity","value":"21L"}]'></textarea>
+            <small class="field-hint">Use an array of objects with "label" and "value" properties.</small>
+          </section>
+          <section class="editor-section" data-editor-panel="seo">
+            <h3>Search engine information</h3><p class="section-help">These fields are used by the product page and structured data where the hosting setup supports it.</p>
+            <label class="field-label" for="p-seo-title">SEO page title</label><input class="field-input" id="p-seo-title" name="seo_title" maxlength="70">
+            <label class="field-label" for="p-seo-description">Meta description</label><textarea class="field-input" id="p-seo-description" name="seo_description" rows="3" maxlength="180"></textarea>
+            <div class="price-tip"><strong>Existing product URLs are preserved.</strong> New products use the dynamic product-view page until a hosting-specific static publishing or rewrite workflow is configured.</div>
+          </section>
+        </div>
+        <footer class="modal-footer"><div class="modal-footer-left"><button class="button button-danger-ghost" id="delete-product-button" type="button" hidden>Delete permanently</button></div><div class="modal-footer-right"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-secondary" type="button" id="save-draft-button">Save draft</button><button class="button button-primary" type="submit" id="publish-button">Publish product</button></div></footer>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

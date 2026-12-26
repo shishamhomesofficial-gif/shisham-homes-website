@@ -859,3 +859,24 @@ document.querySelectorAll('.desktop-navigation-menu a').forEach(link => {
   const gridObserver = new MutationObserver(setup);
   gridObserver.observe(grid, { childList: true });
 })();
+
+
+
+/* Seller Manager public catalogue bootstrap. The public anon key is safe only with the
+   accompanying database Row Level Security policies; never use a service-role key here. */
+(function () {
+  if (window.SHISHAM_SKIP_LIVE_BOOTSTRAP) return;
+  const base = location.pathname.indexOf("/products/") >= 0 ? "../assets/js/" : "./assets/js/";
+  function loadScript(src) {
+    return new Promise((resolve,reject) => {
+      const script=document.createElement("script");
+      script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Could not load "+src));
+      document.head.appendChild(script);
+    });
+  }
+  Promise.resolve()
+    .then(()=>window.supabase?undefined:loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"))
+    .then(()=>window.SHISHAM_SUPABASE_CONFIG?undefined:loadScript(base+"supabase-config.js"))
+    .then(()=>loadScript(base+"live-catalog.js"))
+    .catch(error=>console.warn("[Shisham catalogue] Live sync was not loaded; static website remains available.",error));
+})();
