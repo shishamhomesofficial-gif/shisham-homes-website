@@ -53,5 +53,5 @@ async function init(){try{const result=await client.from("products").select("*")
  window.SHISHAM_LIVE_PRODUCTS=products;window.categoryCatalog=products.map(p=>Object.assign({},p,{name:p.name,price:money(amount(p)),image:p.image_url||"",link:href(p),tags:p.tags||[]}));window.productCatalog=window.categoryCatalog;
  renderHome(products);renderCategory(products);refreshCards(products);refreshProduct(products);window.dispatchEvent(new CustomEvent("shisham:catalog-updated",{detail:{products:products}}));
  }catch(error){console.warn("[Shisham catalogue] Live data unavailable; using static website content.",error);}}
- window.addEventListener("load",init,{once:true});
+ if(document.readyState==="complete")window.setTimeout(init,0);else window.addEventListener("load",init,{once:true});
 })();
