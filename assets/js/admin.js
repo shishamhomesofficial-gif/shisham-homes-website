@@ -48,7 +48,6 @@
     }
     state.client.auth.onAuthStateChange(function (event, session) {
       if (event === "SIGNED_OUT" || !session) { state.user = null; showLogin(); }
-      else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") { handleSession(session).catch(function () { showLogin(); }); }
     });
   }
 
